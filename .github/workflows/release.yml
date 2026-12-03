@@ -5,7 +5,7 @@ name: Release
 # Run by hand for a tag of the private repo:
 #   gh workflow run release.yml -R ckandrinirina/ck-tiona-releases -f tag=vX.Y.Z
 # It builds every installer from that tag and publishes them as this repo's latest release.
-# Setup: docs/areas/release.md.
+# Setup: _ck-code-lite/docs/areas/release.md.
 on:
   workflow_dispatch:
     inputs:
@@ -189,3 +189,16 @@ jobs:
 
           macOS : au premier lancement, macOS bloque l'app (elle n'est pas encore signée par Apple). Ouvrez Réglages Système › Confidentialité et sécurité, puis cliquez sur « Ouvrir quand même ». Sur Mac, les mises à jour se téléchargent depuis cette page." \
             --latest
+      # Only the newest release may be downloaded: once it is published, every older release
+      # and its tag go. Never reached when a build or the publish step failed.
+      - name: Delete every older release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          gh release list --repo ckandrinirina/ck-tiona-releases --limit 1000 --json tagName --jq '.[].tagName' |
+            while read -r tag; do
+              if [ "$tag" != "$RELEASE_TAG" ]; then
+                gh release delete "$tag" --repo ckandrinirina/ck-tiona-releases --cleanup-tag --yes
+              fi
+            done
