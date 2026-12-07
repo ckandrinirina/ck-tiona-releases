@@ -140,14 +140,14 @@ jobs:
       - name: Name the APK after the version
         run: |
           version=$(node -p "require('./package.json').version")
-          mv android/app/build/outputs/apk/release/app-release.apk "CK-Tiona-$version.apk"
+          mv android/app/build/outputs/apk/release/app-release.apk "CK-Solfa-$version.apk"
       - name: Delete the keystore
         if: always()
         run: rm -f "$RUNNER_TEMP/release.keystore"
       - uses: actions/upload-artifact@v7
         with:
           name: tiona-android
-          path: CK-Tiona-*.apk
+          path: CK-Solfa-*.apk
           if-no-files-found: error
 
   publish:
@@ -182,8 +182,8 @@ jobs:
             assets/*.dmg assets/*.zip assets/*.exe assets/*.apk \
             assets/latest.yml assets/latest-mac.yml assets/latest.json \
             --repo ckandrinirina/ck-tiona-releases \
-            --title "CK-Tiona ${RELEASE_TAG#v}" \
-            --notes "CK-Tiona ${RELEASE_TAG#v}
+            --title "CK Solfa ${RELEASE_TAG#v}" \
+            --notes "CK Solfa ${RELEASE_TAG#v}
 
           macOS : choisissez le fichier de votre Mac. « arm64 » (.dmg) pour un Mac Apple M1 ou plus récent, « x64 » (.dmg) pour un Mac Intel. Les fichiers .zip servent aux mises à jour.
 
