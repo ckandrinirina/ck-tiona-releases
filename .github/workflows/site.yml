@@ -4,7 +4,7 @@ name: Site
 # the website to this repo's GitHub Pages. Kept and tested in the source repo under public-ci/.
 # Run by hand after a change to site/:
 #   gh workflow run site.yml -R ckandrinirina/ck-tiona-releases
-# Setup: docs/areas/release.md.
+# Setup: _ck-code-lite/docs/areas/release.md.
 on:
   workflow_dispatch:
     inputs:
