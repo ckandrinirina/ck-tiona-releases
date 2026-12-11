@@ -32,7 +32,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: lts/*
-      - name: Check the tag, the native versions and the secrets
+      - name: Check the tag, the native versions, the secrets and the online settings
         run: node scripts/checkVersion.ts
         env:
           RELEASE_TAG: ${{ inputs.tag }}
@@ -41,6 +41,8 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
 
   desktop:
     needs: check
@@ -87,12 +89,16 @@ jobs:
         run: npm run dist:mac
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
       - name: Build the Windows installer
         if: runner.os == 'Windows'
         run: npm run dist:win
         env:
           # The Apple certificate must not be taken for a Windows one.
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
       - uses: actions/upload-artifact@v7
         with:
           name: tiona-${{ matrix.os }}
@@ -123,7 +129,11 @@ jobs:
       - name: Install ffmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: npm ci
+      # Repository variables (Settings > Secrets and variables > Actions > Variables).
       - run: npm run build:mobile
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
       - run: npx cap sync android
       - name: Decode the keystore
         env:
